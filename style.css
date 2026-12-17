@@ -1,0 +1,311 @@
+@charset "utf-8";
+
+
+
+
+body {
+  font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "BIZ UDPGothic", Meiryo, sans-serif;
+  background-image: url("images/room.png");
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: 100vh;
+  margin: 0px;
+  overflow: hidden;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  padding: 10px 15px;
+  position: relative;
+  z-index: 100;
+}
+
+a,
+a:visited,
+a:hover,
+a:active {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+
+/* 開閉ボタン（丸い枠＋3本線） */
+#btn-open,
+#btn-close {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  width: 40px;
+  height: 40px;
+  background: #FFF;
+  border: 3px solid #000;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+
+/* メニュー本体（閉じているときは高さ0） */
+#menu {
+  background: #FFF;
+  position: fixed;
+  top: 70px;
+  right: 15px;
+  width: 180px;
+  height: 200px;
+  border: 3px solid #000;
+  visibility: hidden;
+  opacity: 0;
+}
+
+#menu ul {
+  list-style: none;
+  padding: 1rem 0;
+}
+
+#menu li {
+  text-align: center;
+  padding: 1rem 0;
+  opacity: 0;
+}
+
+
+#menu a {
+  position: relative;
+  display: inline-block;
+  color: #666;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+/* 文字の下のオレンジのアンダーライン */
+#menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background-color: #ff8c00;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* 左側に配置し、尖った先が右（文字側）を向く三角形 */
+#menu a::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #ff8c00;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* ホバー時：文字色を黒にし、下線と三角形の不透明度を上げる */
+#menu a:hover {
+  color: #000;
+  text-shadow: none;
+}
+
+#menu a:hover::after,
+#menu a:hover::before {
+  opacity: 1;
+}
+
+
+/* 1. 全体を包む大元の箱を「基準の場所」にする */
+main {
+  position: relative;
+  /* 子要素の位置合わせの基準になります */
+  width: 100%;
+  height: 100vh;
+  /* 画面全体の高さに設定（必要に応じて調整） */
+  overflow: visible; /* 上や外へはみ出したパーツを切らない */
+}
+
+/* 2. すべての画像パーツを「自由に重ねられる状態」にする */
+main div {
+  position: absolute;
+  /* 重ね合わせの基本設定 */
+  top: 50%;
+  /* 画面の縦の中央 */
+  left: 50%;
+  /* 画面の横の中央 */
+  /* 要素自体の中心を基準点にする ＋ 中央からのズレ（px）をここで調整できます */
+  transform: translate(-50%, -50%);
+
+}
+
+
+
+
+/* ▼ 吹き出し（おばあちゃんの横あたりに配置） */
+.speech-bubble {
+ position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-block;
+  background-color: #fffdf9;
+  border: 3px solid #e6dcd0;
+  border-radius: 24px;
+  padding: 40px 60px; /* 少し大きめの余白 */
+  font-size: 2.8rem; /* 少し大きめの文字 */
+  color: #4a3f35;
+  box-shadow: 0 4px 12px rgba(74, 63, 53, 0.06);
+  z-index: 20;
+
+  /* 最初は少し下・透明にしておく */
+  opacity: 0;
+  transform: translate(-50%, calc(-50% - 280px));
+  pointer-events: none;
+  transition: opacity 1.0s ease, transform 1.0s ease;
+}
+
+/* 下側の三角（しっぽ・枠線） */
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-width: 18px 15px 0 15px;
+  border-color: #e6dcd0 transparent transparent transparent;
+}
+
+/* 下側の三角（しっぽ・中身） */
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-width: 17px 14px 0 14px;
+  border-color: #fffdf9 transparent transparent transparent;
+}
+
+/* 表示中の状態（ふわっと少し上に浮かびながら見える） */
+.speech-bubble.is-shown {
+  opacity: 1;
+  transform: translate(-50%, calc(-50% - 290px));
+}
+
+
+
+main img {
+  width: 100%;
+  /* 親divの幅に合わせる */
+  height: auto;
+}
+
+
+.light :hover {
+  filter: drop-shadow(0 0 12px rgba(255, 220, 120, 0.9));
+}
+
+.cat {
+  width: 80px;
+  z-index: 5;
+  transform: translate(calc(-50% + 400% ), calc(-50% - 100% ));
+}
+
+.door1{
+  width: 500px;
+
+  z-index: 6;
+  transform: translate(calc(-50% - 143% ), calc(-50% - 58% ));
+}
+
+
+.door2{
+  width: 500px;
+  /* おばあちゃんの大きさ */
+  z-index: 6;
+  transform: translate(calc(-50% + 142% ), calc(-50% - 58% ));
+}
+
+
+.door3{
+  width: 500px;
+  /* おばあちゃんの大きさ */
+  z-index: 7;
+  transform: translate(calc(-50% - 143% ), calc(-50% - 57.5% ));
+  transition: transform 1.0s ease;
+  cursor: pointer;
+}
+
+.door3.is-close {
+  transform: translate(calc(-50% - 50% ), calc(-50% - 57.5% ));
+}
+
+.door4{
+  width: 500px;
+  /* おばあちゃんの大きさ */
+  z-index: 7;
+  transform: translate(calc(-50% + 142% ), calc(-50% - 57.5% ));
+  transition: transform 1.0s ease;
+  cursor: pointer;
+}
+
+.door4.is-close {
+  transform: translate(calc(-50% + 49% ), calc(-50% - 57.5% ));
+}
+
+
+
+.grandma {
+  width: 300px;
+  /* おばあちゃんの大きさ */
+  z-index: 9;
+  transform: translate(calc(-50% + 5%), calc(-50% - 20%));
+}
+
+.table {
+  width: 500px;
+  z-index: 10;
+  transform: translate(calc(-50%), calc(-50% - -61%));
+}
+
+
+.mikan {
+  width: 70px;
+  z-index: 11;
+  transform: translate(calc(-50% + 250%), calc(-50% + 200%));
+}
+
+.tea {
+  width: 60px;
+  z-index: 11;
+  transform: translate(calc(-50% - 270%), calc(-50% + 80%));
+}
+
+.book {
+  width: 200px;
+  z-index: 11;
+  transform: translate(calc(-50% - 270%), calc(-50% + 80%));
+}
+
+
+
+
